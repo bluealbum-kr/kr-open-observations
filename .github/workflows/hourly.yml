@@ -19,6 +19,9 @@ jobs:
     timeout-minutes: 4
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 2
       - run: python3 forecast.py
         continue-on-error: true
       - run: python3 weather.py
@@ -30,5 +33,6 @@ jobs:
           if [ -f forecast.json ]; then git add -- forecast.json; fi
           if ! git diff --cached --quiet; then
             git commit -m "Update KMA observations"
-            git push
+            git pull --rebase origin main
+            git push origin HEAD:main
           fi
