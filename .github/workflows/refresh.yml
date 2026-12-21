@@ -1,0 +1,33 @@
+name: Refresh public observations
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['refresh.py', '.github/workflows/refresh.yml']
+permissions:
+  contents: write
+concurrency:
+  group: public-manual-refresh
+  cancel-in-progress: false
+jobs:
+  fetch:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 2
+      - name: Read current observations, forecasts and statistics
+        env:
+          PUBLIC_FEED_ENDPOINT: ${{ secrets.PUBLIC_FEED_ENDPOINT }}
+        run: python3 refresh.py
+      - name: Publish this run's receipt
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- refresh
+          git commit -m "Publish requested public observations"
+          git pull --rebase origin main
+          git push origin HEAD:main
