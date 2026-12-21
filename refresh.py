@@ -9,6 +9,7 @@ import tempfile
 import forecast
 import indicators
 import weather
+import market_news
 
 
 def observations():
@@ -37,14 +38,16 @@ def refresh(run):
         raise ValueError("Invalid run")
     started = indicators.now()
     data, stats = {}, {}
-    with concurrent.futures.ThreadPoolExecutor(5) as pool:
+    with concurrent.futures.ThreadPoolExecutor(7) as pool:
         jobs = {"hourly": pool.submit(observations), "forecast": pool.submit(gfs)}
+        jobs["news"] = pool.submit(market_news.news)
+        jobs["prices"] = pool.submit(market_news.prices)
         for part in ("portal", "traffic", "wells"):
             jobs[part] = pool.submit(indicators.collect, part)
         for name, job in jobs.items():
             try:
                 item = job.result()
-                if name in ("hourly", "forecast"):
+                if name in ("hourly", "forecast", "prices", "news"):
                     data[name] = item
                 else:
                     stats.update(item)
