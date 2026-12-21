@@ -7,6 +7,7 @@ on:
     paths:
       - '.github/workflows/hourly.yml'
       - 'weather.py'
+      - 'forecast.py'
 permissions:
   contents: write
 concurrency:
@@ -18,12 +19,15 @@ jobs:
     timeout-minutes: 4
     steps:
       - uses: actions/checkout@v4
+      - run: python3 forecast.py
+        continue-on-error: true
       - run: python3 weather.py
       - name: Publish changes
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -- hourly.json
+          if [ -f forecast.json ]; then git add -- forecast.json; fi
           if ! git diff --cached --quiet; then
             git commit -m "Update KMA observations"
             git push
