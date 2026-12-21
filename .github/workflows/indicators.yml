@@ -1,0 +1,35 @@
+name: Public statistics
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 * * * *'
+  push:
+    branches: [main]
+    paths:
+      - 'indicators.py'
+      - '.github/workflows/indicators.yml'
+concurrency:
+  group: hourly-observations
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  collect:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - name: Collect summary statistics
+        env:
+          PUBLIC_FEED_ENDPOINT: ${{ secrets.PUBLIC_FEED_ENDPOINT }}
+        run: python3 indicators.py
+      - name: Publish statistics
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- indicators.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Update public summary statistics"
+            git push origin HEAD:main
+          fi
