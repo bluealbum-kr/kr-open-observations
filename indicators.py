@@ -13,7 +13,6 @@ import time
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
-ZONE = dt.timezone(dt.timedelta(hours=9))
 OUT = Path("indicators.json")
 NAMES = {"customs": "관세청", "port": "해수부", "price": "조달가격", "bid": "공사입찰", "permit": "건축HUB"}
 CODES = "270900 271320 390410 740311 760110 2523 7214 7216".split()
@@ -88,24 +87,6 @@ def summarize(kind, rows):
     return [[*k, sum(v)] for k, v in sorted(groups.items())]
 
 
-def water(scope):
-    stamp = now() // 600000 * 600000 - 1200000
-    when = dt.datetime.fromtimestamp(stamp/1000, ZONE).strftime("%Y%m%d%H%M")
-    url = "https://www.hrfco.go.kr/servlet/sumun/wlList.do?" + urlencode(dict(Type="basin", obscd="11", obsnm="", ymdhm=when))
-    with urlopen(Request(url, headers={"Accept": "application/json"}), timeout=16) as res:
-        readings = json.loads(res.read(2000000))
-    values = []
-    for item in readings:
-        if not item.get("obsnm", "").startswith(scope + "시(") or item.get("wl") in (None, ""):
-            continue
-        w = number(float(item["wl"]), -100, 1000)
-        level = float(item.get("wrnwl") or 0)
-        values.append((w, level > 0 and w >= level))
-    if not values:
-        raise ValueError()
-    return [stamp, [len(values), sum(v for _, v in values), min(w for w, _ in values), max(w for w, _ in values)]]
-
-
 def collect(part):
     result = {}
     try:
@@ -128,8 +109,6 @@ def collect(part):
             for key, v in source["values"].items():
                 if key.endswith("교통") and source["status"].get(key) == "수신":
                     result["traffic"] = [stamp, [number(v["total"]), len(v["blocked"])]]
-                    if re.fullmatch("[가-힣]{2,5}교통", key):
-                        result["river"] = water(key[:-2])
         elif part == "wells":
             rows = item["reports"]["core"]["sources"]["values"]["지하수"]
             valid = [number(r["value"], -900, 9000) for r in rows if r.get("value") is not None]
