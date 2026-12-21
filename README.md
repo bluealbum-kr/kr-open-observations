@@ -28,3 +28,7 @@ hourly.json의 observations는 관측소 번호와 한국 시각 YYYYMMDDHH로 �
 ## 수치 예보
 
 매시 9분 수집 작업에서 [NOAA GFS from dynamical.org](https://dynamical.org/catalog/noaa-gfs-forecast/)의 공개 격자 한 지점과 기상 변수 6종을 추려 `forecast.json`에 정리합니다. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)으로 제공되는 자료입니다. `run`은 모델 초기 시각이고 `lead`는 그 시각부터 지난 예보 시간입니다. 예보는 관측과 구분해 사용합니다.
+
+## 요청별 공개자료 조회
+
+`refresh.yml`은 별도 입력 없이 실행합니다. 기상청 관측, NOAA GFS 예보, 공개 통계를 새로 요청해 `refresh/<실행 번호>.json`에 수신한 항목만 씁니다. `started`와 `finished`는 수집 시작과 종료 시각을 유닉스 밀리초로 기록합니다. 실제 관측·예보·통계 기준일은 각 자료에서 확인합니다. 누락된 항목은 미수신입니다. 기본 브랜치에는 최근 여섯 실행 결과를 유지하며 이전 커밋 기록은 공개됩니다.
