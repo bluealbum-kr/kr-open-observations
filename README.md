@@ -24,3 +24,7 @@ hourly.json의 observations는 관측소 번호와 한국 시각 YYYYMMDDHH로 �
 | river | [한강홍수통제소](https://www.hrfco.go.kr/) | 유효 관측소 수, 기준 도달 수, 최저·최고 수위(m). 시각은 관측 기준 |
 
 집계는 조회 대상과 수신한 표본 범위에 한정합니다. 원문, 사업명, 주소, 개인정보, 인증 정보는 포함하지 않습니다.
+
+## 수치 예보
+
+매시 9분 수집 작업에서 [NOAA GFS from dynamical.org](https://dynamical.org/catalog/noaa-gfs-forecast/)의 공개 격자 한 지점과 기상 변수 6종을 추려 `forecast.json`에 정리합니다. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)으로 제공되는 자료입니다. `run`은 모델 초기 시각이고 `lead`는 그 시각부터 지난 예보 시간입니다. 예보는 관측과 구분해 사용합니다.
