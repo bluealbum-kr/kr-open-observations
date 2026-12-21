@@ -20,6 +20,9 @@ jobs:
     timeout-minutes: 4
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 2
       - name: Collect summary statistics
         env:
           PUBLIC_FEED_ENDPOINT: ${{ secrets.PUBLIC_FEED_ENDPOINT }}
@@ -31,5 +34,6 @@ jobs:
           git add -- indicators.json
           if ! git diff --cached --quiet; then
             git commit -m "Update public summary statistics"
+            git pull --rebase origin main
             git push origin HEAD:main
           fi
