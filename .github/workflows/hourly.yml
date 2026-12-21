@@ -1,6 +1,12 @@
 name: Hourly observations
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '9 * * * *'
+  push:
+    paths:
+      - '.github/workflows/hourly.yml'
+      - 'weather.py'
 permissions:
   contents: write
 concurrency:
